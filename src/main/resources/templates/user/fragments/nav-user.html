@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+    <!-- ======= Header/Navbar ======= -->
+    <nav th:fragment="nav" class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
+        <div class="container">
+            <!-- Logo -->
+            <a class="navbar-brand d-flex align-items-center" th:href="@{/user/home}">
+                <img src="https://placehold.co/150x40/E8F7F4/333?text=AloTra+Logo" alt="AloTra Logo" style="height: 40px; width: auto;" th:src="@{/assets/img/logo.png}" onerror="this.src='https://placehold.co/150x40/E8F7F4/333?text=AloTra+Logo'">
+            </a>
+
+            <!-- Nút Toggler cho mobile -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#userNavbar" aria-controls="userNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Navbar Links & Actions -->
+            <div class="collapse navbar-collapse" id="userNavbar">
+                <!-- Main Nav Links (Căn giữa) -->
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/user/home}"
+                           th:classappend="${#strings.defaultString(currentUri, '').startsWith('/user/home')} ? 'active' : ''">Trang Chủ</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/user/menu}"
+                           th:classappend="${#strings.defaultString(currentUri, '').startsWith('/user/menu')} ? 'active' : ''">Menu</a>
+                    </li>
+                     <li class="nav-item">
+                        <a class="nav-link" th:href="@{/user/history}"
+                           th:classappend="${#strings.defaultString(currentUri, '').startsWith('/user/history')} ? 'active' : ''">Lịch sử</a>
+                    </li>
+                </ul>
+
+                <!-- User Actions (Bên phải) -->
+                <div class="header-actions d-flex align-items-center ms-lg-auto">
+                    <!-- Tìm kiếm (Có thể ẩn nếu không cần) -->
+                    <form class="search-form d-none d-lg-block me-3">
+                        <input type="text" class="form-control form-control-sm" placeholder="Tìm kiếm...">
+                        <button type="submit" class="btn"><i class="bi bi-search"></i></button>
+                    </form>
+
+                    <!-- Icon Wishlist -->
+                    <a href="#" class="action-icon me-3" title="Yêu thích"> <!-- TODO: Thêm link wishlist -->
+                        <i class="bi bi-heart fs-5"></i>
+                    </a>
+
+                    <!-- Icon Giỏ hàng -->
+                    <a href="#" class="action-icon me-3" title="Giỏ hàng"> <!-- TODO: Thêm link giỏ hàng -->
+                         <i class="bi bi-cart3 fs-5"></i>
+                         <!-- Có thể thêm badge số lượng ở đây -->
+                    </a>
+
+                    <!-- Dropdown User -->
+                    <div class="dropdown">
+                        <a href="#" class="d-block link-dark text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
+                            <img src="https://placehold.co/32x32/E8F7F4/333?text=U" alt="mdo" width="32" height="32" class="rounded-circle">
+                            <!-- TODO: Lấy avatar thật nếu có -->
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end text-small" aria-labelledby="dropdownUser">
+                            <li>
+                                <!-- *** ĐƠN GIẢN HÓA LINK Ở ĐÂY *** -->
+                                <a class="dropdown-item" th:href="@{/user/profile}">Hồ sơ cá nhân</a>
+                            </li>
+                            <li><a class="dropdown-item" href="#">Cài đặt</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#">Đăng xuất</a></li> <!-- TODO: Thêm link đăng xuất -->
+                        </ul>
+                    </div>
+                </div>
+            </div> <!-- End navbar-collapse -->
+        </div> <!-- End container -->
+    </nav>
+</body>
+</html>

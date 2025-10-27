@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{user/layout-user}">
+<head>
+    <title>Menu - AloTra</title>
+</head>
+<body>
+    <div layout:fragment="content">
+
+        <!-- Page Header -->
+        <section class="page-header bg-light py-4 mb-4 border-bottom">
+            <div class="container">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a th:href="@{/user/home}">Trang chủ</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Menu</li>
+                    </ol>
+                </nav>
+            </div>
+        </section>
+
+        <section class="menu-page py-5">
+            <div class="container">
+                <div class="row">
+                    <!-- Sidebar: Categories Filter -->
+                    <div class="col-lg-3">
+                        <div class="sidebar-widget mb-4" data-aos="fade-up">
+                            <h4 class="widget-title">Danh mục</h4>
+                            <ul class="list-group list-group-flush category-list">
+                                <li class="list-group-item" th:classappend="${currentCategoryId == null} ? 'active'">
+                                    <!-- Link "Tất cả": giữ nguyên sort hiện tại -->
+                                    <a th:href="@{/user/menu(sort=${currentSortType})}">Tất cả sản phẩm</a>
+                                </li>
+                                <li th:each="category : ${categories}"
+                                    class="list-group-item"
+                                    th:classappend="${currentCategoryId != null and currentCategoryId == category.id} ? 'active'">
+                                    <!-- Link danh mục: giữ nguyên sort hiện tại -->
+                                    <a th:href="@{/user/menu(category=${category.id}, sort=${currentSortType})}" th:text="${category.name}">Tên danh mục</a>
+                                </li>
+                            </ul>
+                        </div>
+                         <!-- Có thể thêm các widget khác ở đây (vd: Lọc giá...) -->
+                    </div>
+
+                    <!-- Main Content: Product Grid & Pagination -->
+                    <div class="col-lg-9">
+                        <!-- Sorting Options -->
+                        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2" data-aos="fade-up">
+                            <!-- Sử dụng biến selectedCategoryName từ Controller -->
+                            <h3 class="mb-0 h4" th:text="${selectedCategoryName}">Tất Cả Sản Phẩm</h3>
+                            <div class="dropdown">
+                                <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" id="sortDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                    Sắp xếp:
+                                    <span th:switch="${currentSortType}">
+                                        <span th:case="'newest'">Mới nhất</span>
+                                        <span th:case="'rating'">Đánh giá</span>
+                                        <span th:case="'popular'">Phổ biến</span>
+                                        <span th:case="'bestSelling'">Bán chạy</span>
+                                        <span th:case="*">Mới nhất</span>
+                                    </span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="sortDropdown">
+                                    <li><a class="dropdown-item" th:classappend="${currentSortType == 'newest'} ? 'active'" th:href="@{/user/menu(category=${currentCategoryId}, sort='newest')}">Mới nhất</a></li>
+                                    <li><a class="dropdown-item" th:classappend="${currentSortType == 'rating'} ? 'active'" th:href="@{/user/menu(category=${currentCategoryId}, sort='rating')}">Đánh giá cao</a></li>
+                                    <li><a class="dropdown-item" th:classappend="${currentSortType == 'popular'} ? 'active'" th:href="@{/user/menu(category=${currentCategoryId}, sort='popular')}">Phổ biến (Nhiều đánh giá)</a></li>
+                                    <li><a class="dropdown-item" th:classappend="${currentSortType == 'bestSelling'} ? 'active'" th:href="@{/user/menu(category=${currentCategoryId}, sort='bestSelling')}">Bán chạy (Top 10)</a></li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Product Grid -->
+                        <div th:if="${productPage == null or productPage.empty}" class="alert alert-warning text-center" role="alert" data-aos="fade-up">
+                            Không tìm thấy sản phẩm nào phù hợp.
+                        </div>
+
+                        <div th:if="${productPage != null and !productPage.empty}" class="row g-4 row-cols-1 row-cols-sm-2 row-cols-md-3">
+                            <div th:each="product, iterStat : ${productPage.content}" class="col" data-aos="fade-up" th:attr="data-aos-delay=${(iterStat.index % 3 + 1) * 100}">
+                                <div class="card h-100 product-card shadow-sm border-0">
+                                     <a href="#"> <!-- TODO: Link to product detail page -->
+                                        <img src="https://placehold.co/400x300/F0F0F0/555?text=AloTra"
+                                             class="card-img-top"
+                                             th:alt="${product.name}"
+                                             onerror="this.src='https://placehold.co/400x300/F0F0F0/555?text=AloTra'">
+                                             <!-- Lưu ý: Query hiện tại không lấy ảnh -->
+                                     </a>
+                                    <div class="card-body text-center d-flex flex-column">
+                                        <!-- Thêm Category Name vào Card -->
+                                        <p class="card-text product-category mb-1">
+                                            <small class="text-primary fw-bold" th:text="${product.categoryName ?: 'Chưa phân loại'}">Tên Danh mục</small>
+                                        </p>
+                                        <h5 class="card-title product-name mb-1"> <!-- Giảm mb -->
+                                            <a href="#" th:text="${product.name}">Tên sản phẩm</a> <!-- TODO: Link to product detail page -->
+                                        </h5>
+                                        <p class="card-text product-shop mb-2">
+                                            <small class="text-muted" th:text="${'Cửa hàng: ' + product.shopName}">Tên Cửa hàng</small>
+                                        </p>
+                                        <p class="card-text product-price mt-auto mb-2" th:text="${#numbers.formatDecimal(product.basePrice, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'">Giá tiền</p>
+                                        <div class="product-actions"> <!-- Bỏ mt-2 -->
+                                             <a href="#" class="btn btn-sm btn-outline-primary me-1" title="Thêm vào giỏ"><i class="bi bi-cart-plus"></i></a>
+                                             <a href="#" class="btn btn-sm btn-outline-danger" title="Yêu thích"><i class="bi bi-heart"></i></a>
+                                        </div>
+                                    </div>
+                                    <div class="card-footer bg-transparent border-0 text-center pb-3 d-flex justify-content-between align-items-center">
+                                         <small class="text-muted" th:text="${'Đã bán: ' + product.soldCount}">Đã bán: 0</small>
+                                         <small class="text-muted d-flex align-items-center">
+                                             <i class="bi bi-star-fill text-warning me-1" style="font-size: 0.9em;"></i>
+                                             <span th:text="${#numbers.formatDecimal(product.rating, 1, 1)} ?: '0.0'">0.0</span>
+                                             <span th:text="'(' + ${product.reviewCount} + ')'" class="ms-1">(0)</span>
+                                         </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pagination (Ẩn đi nếu đang xem trang Top 10 Bán chạy) -->
+                        <nav th:if="${productPage != null and productPage.totalPages > 1 and !isBestSellingPage}" aria-label="Page navigation" class="mt-5 d-flex justify-content-center" data-aos="fade-up">
+                            <ul class="pagination">
+                                <!-- Previous Page -->
+                                <li class="page-item" th:classappend="${productPage.first} ? 'disabled'">
+                                    <a class="page-link" th:href="@{/user/menu(category=${currentCategoryId}, sort=${currentSortType}, page=${currentPage - 1}, size=${pageSize})}" aria-label="Previous">
+                                        <span>&laquo;</span>
+                                    </a>
+                                </li>
+
+                                <!-- Page Numbers -->
+                                <li th:each="pageNumber : ${#numbers.sequence(0, totalPages - 1)}"
+                                    class="page-item" th:classappend="${pageNumber == currentPage} ? 'active'">
+                                    <a class="page-link" th:href="@{/user/menu(category=${currentCategoryId}, sort=${currentSortType}, page=${pageNumber}, size=${pageSize})}" th:text="${pageNumber + 1}">1</a>
+                                </li>
+
+                                <!-- Next Page -->
+                                <li class="page-item" th:classappend="${productPage.last} ? 'disabled'">
+                                    <a class="page-link" th:href="@{/user/menu(category=${currentCategoryId}, sort=${currentSortType}, page=${currentPage + 1}, size=${pageSize})}" aria-label="Next">
+                                        <span>&raquo;</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </nav>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</body>
+</html>
